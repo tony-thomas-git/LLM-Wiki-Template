@@ -1,0 +1,12 @@
+# Per-user Obsidian UI state — should not be committed
+vault/.obsidian/workspace.json
+vault/.obsidian/workspace-mobile.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/
