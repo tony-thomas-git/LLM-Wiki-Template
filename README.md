@@ -1,50 +1,44 @@
-# LLM-Wiki-Template
+# LLM Wiki
 
-A portable, forkable seed for an **LLM Wiki** — a Claude-operated,
-Obsidian-rendered knowledge vault. Fork this repo, drop sources into
-`vault/raw/`, and let Claude build an interlinked wiki out of them.
+> **The core value:** the wiki is a *pre-compiled context payload*. Rather than re-reading a sprawling corpus on every query, the LLM loads a small, dense, interlinked synthesis that preloads a coherent understanding of the entire corpus — for a tiny fraction of the tokens. Cheap to consume, comprehensive in reach.
 
-## What this is
+An LLM-maintained knowledge base — an implementation of [Andrej Karpathy's LLM Wiki pattern](vault/raw/karpathy-llm-wiki-gist.md).
 
-An LLM Wiki is a knowledge base where you store raw sources in one folder
-and let an LLM synthesize them into a structured, interlinked set of
-markdown pages in another. The next question you ask benefits from every
-source ingested before it. Idea: Andrej Karpathy.
+Instead of RAG (upload files, retrieve chunks, re-derive an answer on every query), the LLM **incrementally compiles a persistent, interlinked wiki** that sits between users and raw sources. Knowledge is compiled once and kept current — cross-references, contradiction flags, and synthesis already exist by query time. Sources are curated and questions are asked; the LLM handles the bookkeeping.
 
-This template is the portable core of that pattern, forked from
-[LLM-WIKI](https://github.com/tony-thomas-git/LLM-WIKI). The vault is
-designed to render in [Obsidian](https://obsidian.md) — the graph view
-(color-grouped by folder) is the primary navigational surface. The
-binding rules Claude follows live in [`vault/CLAUDE.md`](vault/CLAUDE.md).
+> Obsidian is the IDE, the LLM is the programmer, the wiki is the codebase.
 
-## How to use this template
+## How it works
 
-1. **Click "Use this template"** at the top of this repo on GitHub to
-   create your own copy.
-2. **Clone your new repo** to your machine.
-3. **Edit `vault/CLAUDE.md` §1 Purpose** to state your wiki's focus
-   (replace the placeholder paragraph). Optionally, edit
-   `vault/wiki/meta/scopes.md` to define your `scope/*` tag vocabulary.
-4. **Drop a source** (markdown, PDF, transcript, etc.) into `vault/raw/`,
-   open a [Claude Code](https://claude.com/claude-code) session with the
-   `vault/` folder as the working directory, and say *"I added a new
-   source."* Claude reads `CLAUDE.md`, proposes a page plan, waits for
-   confirmation, then creates/updates pages, links them, and logs the
-   ingest.
+Three layers, all under [`vault/`](vault/):
 
-Open `vault/` in Obsidian alongside this workflow to see the graph build
-itself as pages accumulate.
+| Layer | Path | Owner | Rule |
+|-------|------|-------|------|
+| **Raw sources** | [`vault/raw/`](vault/raw/) | You | Immutable source of truth. The LLM reads, never edits. |
+| **The wiki** | [`vault/wiki/`](vault/wiki/) | The LLM | Interlinked markdown pages. The LLM creates, updates, restructures. |
+| **The schema** | [`vault/CLAUDE.md`](vault/CLAUDE.md) | Both | The operating contract — page format, ingest/query/lint workflows. Co-evolved over time. |
 
-## What this is not
+Activity is tracked in [`vault/logs/`](vault/logs/) (`CHANGELOG.md` human-readable, `ingest-log.md` machine-grep).
 
-This is the portable core — no automation, no skill dependencies, no
-tool-specific machinery. Claude follows the `CLAUDE.md` rules manually on
-each ingest. If you want skill-driven automation (generator skills,
-verifier skills, retrospective hooks),
-[Stratagem-Wiki](https://github.com/tony-thomas-git/Stratagem-Wiki) is a
-worked example of skill-coupling layered on top of this template's pattern.
+## Operations
 
-The seed files in `vault/wiki/` (`index.md`, `concepts/example-page.md`,
-`meta/scopes.md`, `meta/contradictions.md`) are scaffolding — delete or
-replace them as your wiki grows. They demonstrate the page shape required
-by `CLAUDE.md` §4.5; everything you write should follow the same contract.
+- **Ingest** — Drop a source in `raw/` and tell the LLM to process it. It reads the source, plans, then creates/updates pages, cross-links them, checks for contradictions, updates the index, and logs the ingest. One source can touch 10–15 pages.
+- **Query** — Ask a question. The LLM consults the wiki first (via [`index.md`](vault/wiki/index.md)), synthesizes an answer with citations, and can file good answers back as new pages.
+- **Lint** — Periodically health-check the wiki: contradictions, stale claims, orphan pages, missing cross-references, gaps worth researching.
+
+## Getting started
+
+1. Open [`vault/`](vault/) as an [Obsidian](vault/wiki/obsidian.md) vault.
+2. Open your LLM agent (e.g. Claude Code) in this repo. It reads [`vault/CLAUDE.md`](vault/CLAUDE.md) on entry, which defines the full operating contract.
+3. Add a source to [`vault/raw/`](vault/raw/) and say *"I added a new source"* to begin an ingest.
+
+The wiki is just a git repo of markdown files — you get version history, branching, and diffing for free.
+
+## Current focus
+
+The vault is currently seeded with sources about the LLM Wiki concept itself (Karpathy's guide and related transcripts). The schema is topic-agnostic — narrow it to your own domain by editing §1 of [`vault/CLAUDE.md`](vault/CLAUDE.md).
+
+## Reference
+
+- Concept document: [`vault/raw/karpathy-llm-wiki-gist.md`](vault/raw/karpathy-llm-wiki-gist.md)
+- Schema & operating rules: [`vault/CLAUDE.md`](vault/CLAUDE.md)

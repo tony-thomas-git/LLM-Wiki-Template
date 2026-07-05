@@ -11,11 +11,11 @@ tags:
 
 > **Summary.** Documents the open-vocab `scope/*` tag values used in this
 > vault. Per §4.5.3 of [CLAUDE.md](../../CLAUDE.md), every wiki page needs
-> at least one `scope/*` tag — define your slugs here.
+> at least one `scope/*` tag — define scope slugs here.
 
-Pick slugs for your project (typically your product name kebab-cased, or
+Pick slugs for the project (typically a product name kebab-cased, or
 distinct sub-areas like `v1`, `v2`, `infra`, `research`). Use each slug as
-`scope/<slug>` in every relevant page's tags. List your scope vocabulary
+`scope/<slug>` in every relevant page's tags. List the scope vocabulary
 in the table below.
 
 | Tag | Meaning |
